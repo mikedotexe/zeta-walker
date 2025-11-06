@@ -1,0 +1,12 @@
+{
+  "gapCounts": {
+    "2": 41,
+    "4": 44,
+    "6": 54,
+    "other": 60
+  },
+  "averageGap": 6.135678391959799,
+  "maxGap": 22,
+  "minGap": 1,
+  "totalPrimes": 200
+}

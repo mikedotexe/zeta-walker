@@ -1,0 +1,48 @@
+
+> zeta-walker@0.1.0 export-data
+> node src/export-data.js
+
+
+🔬 Exporting zeta-walker mathematical data...
+
+✓ Exported correlation data to /Users/mikepurvis/other/zeta-walker/data/correlation-data.json
+  200 data points
+✓ Exported correlation data to /Users/mikepurvis/other/zeta-walker/data/correlation-data.csv
+
+✓ Exported gap statistics to /Users/mikepurvis/other/zeta-walker/data/gap-statistics.json
+  Total primes: 200
+  Average gap: 6.14
+  Max gap: 22
+  Min gap: 1
+
+✓ Exported full reptend primes to /Users/mikepurvis/other/zeta-walker/data/full-reptend-primes.json
+  77 full reptend primes found
+  Primes: 7, 17, 19, 23, 29, 47, 59, 61, 97, 109, 113, 131, 149, 167, 179, 181, 193, 223, 229, 233, 257, 263, 269, 313, 337, 367, 379, 383, 389, 419, 433, 461, 487, 491, 499, 503, 509, 541, 571, 577, 593, 619, 647, 659, 701, 709, 727, 743, 811, 821, 823, 857, 863, 887, 937, 941, 953, 971, 977, 983, 1019, 1021, 1033, 1051, 1063, 1069, 1087, 1091, 1097, 1103, 1109, 1153, 1171, 1181, 1193, 1217, 1223
+
+✓ Exported statistical summary to /Users/mikepurvis/other/zeta-walker/data/statistical-summary.json
+
+=== Statistical Summary by Gap Type ===
+
+gap_2:
+  Count: 41
+  Avg Cyclic Precision: 31.14
+  Full Reptend Count: 18 (43.9%)
+
+gap_4:
+  Count: 44
+  Avg Cyclic Precision: 33.46
+  Full Reptend Count: 21 (47.7%)
+
+gap_6:
+  Count: 54
+  Avg Cyclic Precision: 30.43
+  Full Reptend Count: 22 (40.7%)
+
+gap_other:
+  Count: 60
+  Avg Cyclic Precision: 26.63
+  Full Reptend Count: 16 (26.7%)
+
+✅ All data exported successfully!
+📁 Data directory: /Users/mikepurvis/other/zeta-walker/data
+

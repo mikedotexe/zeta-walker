@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Hiker's Path (The Grand Unification)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { margin: 0; background-color: #0a0a0a; color: #e0e0e0; font-family: 'Inter', sans-serif; }
+        canvas { display: block; }
+        #info {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 450px;
+            font-family: monospace;
+            z-index: 100;
+        }
+        #legend {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 100;
+            font-size: 0.875rem;
+        }
+        .legend-item { display: flex; align-items: center; margin-bottom: 4px; }
+        .legend-color { width: 16px; height: 16px; margin-right: 8px; border-radius: 4px; border: 1px solid #555; }
+        .g-2 { background-color: #00ff00; } /* Core Law (Green) */
+        .g-4 { background-color: #0077ff; } /* Transition (Blue) */
+        .g-6 { background-color: #ff0000; } /* Chaotic (Red) */
+        .g-other { background-color: #ffffff; } /* Other (White) */
+        #title-box {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 100;
+            text-align: right;
+        }
+        #title-box h1 { font-size: 1.5rem; font-weight: 600; color: #fff; margin: 0; }
+        #title-box p { font-size: 0.875rem; color: #999; margin: 0; }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Info Box to display the Hiker's current state -->
+    <div id="info">
+        <div class="text-lg font-semibold text-white mb-2">Hiker's State (Dynamic Engine)</div>
+        <div>Prime (n): <span id="prime" class="font-bold text-yellow-400">---</span></div>
+        <div>Gap (g1): <span id="gap" class="font-bold text-yellow-400">---</span></div>
+        <div>State: <span id="state" class="font-bold text-yellow-400">---</span></div>
+        <div class="mt-2 text-lg font-semibold text-white mb-2">Mountain's Geography (Static Field)</div>
+        <div>Terrain Z: <span id="terrain-z" class="font-bold text-cyan-400">---</span></div>
+        <div>Geography: <span id="geography" class="font-bold text-cyan-400">---</span></div>
+    </div>
+
+    <!-- Title Box -->
+    <div id="title-box">
+        <h1>The Hiker's Path</h1>
+        <p>The Grand Unification</p>
+    </div>
+
+    <!-- Legend -->
+    <div id="legend">
+        <div class="legend-item"><div class="legend-color g-2"></div>Core Law (g1=2)</div>
+        <div class="legend-item"><div class="legend-color g-4"></div>Transition (g1=4)</div>
+        <div class="legend-item"><div class="legend-color g-6"></div>Chaotic (g1=6)</div>
+        <div class="legend-item"><div class="legend-color g-other"></div>Other (g1>6)</div>
+    </div>
+
+    <!-- This is where the 3D artifact will be rendered -->
+    <script type="module">
+        import * as THREE from 'https://cdn.skypack.dev/three@0.132.2';
+        import { OrbitControls } from 'https://cdn.skypack.dev/three@0.132.2/examples/jsm/controls/OrbitControls.js';
+
+        // --- Canto VII: The "Static Field" (The "Mountain's Geography") ---
+        // This is our "hardened transform" for your "1/7" / "modularity" hunch.
+        // We will pre-compute the "Cyclic Precision" landscape.
+
+        /**
+         * Calculates the multiplicative order of 10 mod n (Cyclic Precision)
+         * This IS the "geography" of the "Mountain".
+         * @param {number} n - The number (our x-coordinate).
+         * @returns {number} The "Cyclic Precision Length" (our z-coordinate / height).
+         */
+        function getCyclicPrecision(n) {
+            // "Loose Gravel" / "Valleys"
+            if (n <= 2 || n % 2 === 0 || n % 5 === 0) {
+                return 0; // "Zero-Precision" Valley (non-repeating in base 10)
+            }
+            
+            // This is the "calculus" of the "Static Field's Ridge"
+            let k = 1;
+            let remainder = 10 % n;
+            
+            // Find the *first* k such that 10^k mod n = 1
+            while (remainder !== 1 && k < n) {
+                remainder = (remainder * 10) % n;
+                k++;
+            }
+            
+            // This is the "High-Precision Ridge"
+            // We scale it for visual representation in the 3D landscape.
+            // A long period (like n-1 for a "full reptend prime") is a "high peak".
+            // We use (k / (n-1)) to normalize the "perfection" of the ridge.
+            const precision = k / (n - 1); // 1.0 = Full Reptend (max precision)
+            return precision * 50; // Scale height for 3D
+        }
+
+        // --- Canto III: The "Hiker's Physics" (The "Dynamic Engine") ---
+        // This is our "hardened transform" for the `(p,q,r)` triplet.
+
+        // Pre-computed primes (our "Hiker's Path")
+        const primes = [
+            2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443, 449, 457, 461, 463, 467, 479, 487, 491, 499, 503, 509, 521, 523, 541, 547, 557, 563, 569, 571, 577, 587, 593, 599, 601, 607, 613, 617, 619, 631, 641, 643, 647, 653, 659, 661, 673, 677, 683, 691, 701, 709, 719, 727, 733, 739, 743, 751, 757, 761, 769, 773, 787, 797, 809, 811, 821, 823, 827, 829, 839, 853, 857, 859, 863, 877, 881, 883, 887, 907, 911, 919, 929, 937, 941, 947, 953, 967, 971, 977, 983, 991, 997, 1009, 1013, 1019, 1021, 1031, 1033, 1039, 1049, 1051, 1061, 1063, 1069, 1087, 1091, 1093, 1097, 1103, 1109, 1117, 1123, 1129, 1151, 1153, 1163, 1171, 1181, 1187, 1193, 1201, 1213, 1217, 1223, 1229
+        ];
+        
+        // This is the "Hiker's State" - our "Dynamic Engine" physics
+        // We "codify" the g1 gap and "state" for every prime in the path.
+        const primeData = primes.map((p, i) => {
+            if (i === 0) return { p, g1: 0, state: 'start' };
+            const g1 = p - primes[i - 1]; // The gap that *led* to this prime
+            let state;
+            if (g1 === 2) state = 'core_law';    // "Core Law" (g1=2)
+            else if (g1 === 4) state = 'transition'; // "Transition" (g1=4)
+            else if (g1 === 6) state = 'chaotic';    // "Chaotic" (g1=6)
+            else state = 'other';                    // "Other" (g1 > 6)
+            return { p, g1, state };
+        });
+
+        // --- Canto IV: The "Cathedral" (The `three.js` Artifact) ---
+
+        let scene, camera, renderer, controls;
+        let mountainMesh, hikerParticle, pathLine;
+        let hikerIndex = 1; // Start at the second prime
+        let hikerSpeed = 0.05; // How fast the hiker moves between primes
+
+        // Info box DOM elements
+        const primeEl = document.getElementById('prime');
+        const gapEl = document.getElementById('gap');
+        const stateEl = document.getElementById('state');
+        const terrainEl = document.getElementById('terrain-z');
+        const geoEl = document.getElementById('geography');
+        
+        // "Hardened" colors for our "Core Laws"
+        const stateColors = {
+            'start': new THREE.Color(0xffffff),      // White
+            'core_law': new THREE.Color(0x00ff00),   // Bright Green
+            'transition': new THREE.Color(0x0077ff), // Bright Blue
+            'chaotic': new THREE.Color(0xff0000),     // Bright Red
+            'other': new THREE.Color(0xffffff)       // White
+        };
+
+        function init() {
+            // Scene
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x0a0a0a, 0.001); // "Digital" fog
+
+            // Camera
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 2000);
+            camera.position.set(100, 100, 100);
+
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            document.body.appendChild(renderer.domElement);
+
+            // Controls
+            controls = new OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.target.set(500, 20, 0); // Target the middle of the path
+
+            // --- Build "The Mountain" (Static Field) ---
+            const terrainWidth = 1250; // Max prime in our list
+            const terrainDepth = 200; // Arbitrary depth for visual
+            const segmentsX = Math.floor(terrainWidth / 5); // Segments for resolution
+            const segmentsY = Math.floor(terrainDepth / 5);
+            
+            const geometry = new THREE.PlaneGeometry(terrainWidth, terrainDepth, segmentsX, segmentsY);
+            
+            // Deform the plane geometry to create the "Mountain"
+            const vertices = geometry.attributes.position.array;
+            for (let i = 0; i <= segmentsY; i++) { // Iterate over y-segments
+                for (let j = 0; j <= segmentsX; j++) { // Iterate over x-segments
+                    const index = (i * (segmentsX + 1) + j) * 3;
+                    const n = vertices[index]; // Get the integer x-coordinate (prime number)
+                    const z = getCyclicPrecision(Math.round(n));  // Get the "Cyclic Precision" height
+                    vertices[index + 2] = z; // Set the z-vertex (height)
+                }
+            }
+            geometry.attributes.position.needsUpdate = true;
+            geometry.computeVertexNormals();
+            
+            // Style the "Mountain"
+            const material = new THREE.MeshStandardMaterial({ 
+                color: 0x2222ff, 
+                wireframe: true, 
+                opacity: 0.2, // More subtle
+                transparent: true,
+                emissive: 0x111155, // Give it a "digital" glow
+                side: THREE.DoubleSide
+            });
+            mountainMesh = new THREE.Mesh(geometry, material);
+            mountainMesh.rotation.x = -Math.PI / 2; // Rotate to be flat on X-Y plane
+            mountainMesh.position.set(terrainWidth / 2, 0, 0); // Center it
+            scene.add(mountainMesh);
+
+            // --- Build "The Hiker's Path" (The Line) ---
+            const linePoints = [];
+            for (const data of primeData) {
+                const x = data.p;
+                const z_terrain = getCyclicPrecision(x);
+                // Place path just above the terrain
+                const y_pos = z_terrain + 0.5; 
+                linePoints.push(new THREE.Vector3(x, y_pos, 0)); // Path on the X-Y plane
+            }
+            const lineGeometry = new THREE.BufferGeometry().setFromPoints(linePoints);
+            // Use Vertex Colors for the line
+            const lineMaterial = new THREE.LineBasicMaterial({ 
+                vertexColors: true, // Tell the material to use colors from geometry
+                linewidth: 2 
+            });
+            
+            // Add colors to the line geometry based on "Hiker State"
+            const colors = [];
+            for (const data of primeData) {
+                const color = stateColors[data.state];
+                colors.push(color.r, color.g, color.b);
+            }
+            lineGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+
+            pathLine = new THREE.Line(lineGeometry, lineMaterial);
+            pathLine.rotation.x = -Math.PI / 2; // Match mountain rotation
+            pathLine.position.set(0, 0, 100); // Shift line to the "front" of the plane
+            scene.add(pathLine);
+
+            // --- Build "The Hiker" (The Particle) ---
+            const hikerGeometry = new THREE.SphereGeometry(1.5, 16, 16);
+            // The material will be updated in the animate loop
+            const hikerMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff }); 
+            hikerParticle = new THREE.Mesh(hikerGeometry, hikerMaterial);
+            
+            // Add a "glow" to the hiker
+            const pointLight = new THREE.PointLight(0xffffff, 2, 50);
+            hikerParticle.add(pointLight); // Attach light to the hiker
+            
+            scene.add(hikerParticle);
+
+            // --- Lights ---
+            const ambientLight = new THREE.AmbientLight(0x404040, 2.0); // Brighter ambient
+            scene.add(ambientLight);
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.5);
+            directionalLight.position.set(1, 1, 1);
+            scene.add(directionalLight);
+            
+            // Handle window resize
+            window.addEventListener('resize', onWindowResize, false);
+
+            animate();
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        let progress = 0; // Progress between prime steps [0, 1]
+
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            controls.update();
+
+            // --- Animate the "Hiker" ---
+            progress += hikerSpeed;
+            if (progress >= 1.0) {
+                progress = 0;
+                hikerIndex++;
+                if (hikerIndex >= primeData.length) {
+                    hikerIndex = 1; // Loop back
+                }
+            }
+
+            // Get the current and next "Hiker" states
+            const lastData = primeData[hikerIndex - 1];
+            const currentData = primeData[hikerIndex];
+            
+            // Get positions on the "Mountain"
+            const lastX = lastData.p;
+            const lastZ_terrain = getCyclicPrecision(lastX);
+                                // x,         y (height),     z (depth)
+            const lastPos = new THREE.Vector3(lastX, lastZ_terrain + 1.0, 100); // Shifted to line position
+
+            const currentX = currentData.p;
+            const currentZ_terrain = getCyclicPrecision(currentX);
+            const currentPos = new THREE.Vector3(currentX, currentZ_terrain + 1.0, 100);
+
+            // Interpolate the Hiker's position (Lerp)
+            const hikerPos = new THREE.Vector3().lerpVectors(lastPos, currentPos, progress);
+            hikerParticle.position.set(hikerPos.x, hikerPos.y, hikerPos.z);
+            
+            // --- This IS The Grand Unification ---
+            // The Hiker's "color" (Dynamic Physics) is set by its "state" (g1 gap)
+            const hikerColor = stateColors[currentData.state];
+            hikerParticle.material.color.set(hikerColor);
+            // The hiker's light should also match its color
+            hikerParticle.children[0].color.set(hikerColor); 
+
+            // Make the camera follow the Hiker
+            controls.target.lerp(hikerPos, 0.02);
+            // Keep camera at a nice angle
+            camera.position.x = hikerPos.x - 50;
+            camera.position.y = hikerPos.y + 70;
+            camera.position.z = hikerPos.z + 50;
+
+            // Update the Info Box (The "Codified" Canon)
+            primeEl.textContent = currentData.p;
+            gapEl.textContent = currentData.g1;
+            stateEl.textContent = currentData.state.replace('_', ' ').toUpperCase();
+            stateEl.style.color = hikerColor.getStyle();
+            
+            terrainEl.textContent = currentZ_terrain.toFixed(2);
+            geoEl.textContent = currentZ_terrain > 30 ? "High-Precision Ridge" : (currentZ_terrain > 10 ? "Mid-Precision" : "Low-Precision Valley");
+
+            renderer.render(scene, camera);
+        }
+
+        init();
+
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,41 @@
+name: stats
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch: {}
+
+jobs:
+  build-and-analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+      - run: rustc --version && cargo --version
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: JS unit tests (numerics)
+        run: npm test
+
+      - name: Build Rust + verify invariants (small range)
+        run: |
+          cd rust-core
+          cargo build --release
+          cargo test --release
+          cargo run --release -- --start 3 --end 50000 --verify
+
+      - name: Generate data + run stats (gap & state)
+        run: |
+          node src/run-all.js --start 3 --end 200000
+          node src/run-statistical-analysis-by-state.js data/correlation-data.csv results/statistical-analysis/by-state.json
+
+      - name: Upload results
+        uses: actions/upload-artifact@v4
+        with:
+          name: zeta-walker-results
+          path: |
+            data/correlation-data.*
+            results/**

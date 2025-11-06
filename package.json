@@ -1,0 +1,19 @@
+{
+  "name": "zeta-walker",
+  "version": "0.2.0",
+  "description": "Data generation (Rust) + publication-grade stats (JS) for prime gaps vs cyclic precision",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "all": "node src/run-all.js --start 3 --end 200000",
+    "generate:big": "node src/run-all.js --start 3 --end 1000000",
+    "stats": "node src/run-statistical-analysis.js data/correlation-data.csv results/statistical-analysis/results.json",
+    "stats:state": "node src/run-statistical-analysis-by-state.js data/correlation-data.csv results/statistical-analysis/by-state.json",
+    "verify:rust": "cd rust-core && cargo test --release && cargo run --release -- --start 3 --end 200000 --json /tmp/verify.json --csv /tmp/verify.csv --verify",
+    "test": "node --test src/stats.test.js",
+    "check": "npm run test && npm run verify:rust"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

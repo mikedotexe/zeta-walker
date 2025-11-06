@@ -1,0 +1,147 @@
+
+> zeta-walker@0.1.0 verify
+> node src/verify.js
+
+
+🔬 Running zeta-walker mathematical verification suite
+
+============================================================
+
+
+🔍 Verifying decimal period calculations (OEIS A002371)...
+
+✓ Passed: 11/60
+✗ Failed: 49/60
+
+Failures:
+  n=1: expected 1, got 0
+  n=5: expected 1, got 0
+  n=6: expected 6, got 0
+  n=7: expected 1, got 6
+  n=10: expected 2, got 0
+  n=11: expected 1, got 2
+  n=12: expected 6, got 0
+  n=13: expected 1, got 6
+  n=14: expected 6, got 0
+  n=15: expected 1, got 0
+  n=16: expected 16, got 0
+  n=17: expected 1, got 16
+  n=18: expected 18, got 0
+  n=19: expected 1, got 18
+  n=20: expected 2, got 0
+  n=22: expected 22, got 0
+  n=23: expected 1, got 22
+  n=24: expected 6, got 0
+  n=25: expected 5, got 0
+  n=26: expected 26, got 0
+  n=28: expected 6, got 0
+  n=29: expected 1, got 28
+  n=30: expected 30, got 0
+  n=31: expected 1, got 15
+  n=32: expected 16, got 0
+  n=34: expected 34, got 0
+  n=35: expected 6, got 0
+  n=36: expected 6, got 0
+  n=37: expected 1, got 3
+  n=38: expected 38, got 0
+  n=40: expected 2, got 0
+  n=41: expected 1, got 5
+  n=42: expected 42, got 0
+  n=43: expected 1, got 21
+  n=44: expected 22, got 0
+  n=45: expected 6, got 0
+  n=46: expected 46, got 0
+  n=47: expected 1, got 46
+  n=48: expected 48, got 0
+  n=49: expected 7, got 42
+  n=50: expected 2, got 0
+  n=52: expected 6, got 0
+  n=53: expected 1, got 13
+  n=54: expected 18, got 0
+  n=55: expected 10, got 0
+  n=56: expected 6, got 0
+  n=58: expected 58, got 0
+  n=59: expected 1, got 58
+  n=60: expected 2, got 0
+🔍 Verifying full reptend prime identification (OEIS A001913)...
+
+⚠️  Potential false positives (not in OEIS A001913, but identified as full reptend):
+  593 (period: 592, p-1: 592)
+  619 (period: 618, p-1: 618)
+  647 (period: 646, p-1: 646)
+  659 (period: 658, p-1: 658)
+  701 (period: 700, p-1: 700)
+  709 (period: 708, p-1: 708)
+  727 (period: 726, p-1: 726)
+  743 (period: 742, p-1: 742)
+  811 (period: 810, p-1: 810)
+  821 (period: 820, p-1: 820)
+  823 (period: 822, p-1: 822)
+  857 (period: 856, p-1: 856)
+  863 (period: 862, p-1: 862)
+  887 (period: 886, p-1: 886)
+  937 (period: 936, p-1: 936)
+  941 (period: 940, p-1: 940)
+  953 (period: 952, p-1: 952)
+  971 (period: 970, p-1: 970)
+  977 (period: 976, p-1: 976)
+  983 (period: 982, p-1: 982)
+  1019 (period: 1018, p-1: 1018)
+  1021 (period: 1020, p-1: 1020)
+  1033 (period: 1032, p-1: 1032)
+  1051 (period: 1050, p-1: 1050)
+  1063 (period: 1062, p-1: 1062)
+  1069 (period: 1068, p-1: 1068)
+  1087 (period: 1086, p-1: 1086)
+  1091 (period: 1090, p-1: 1090)
+  1097 (period: 1096, p-1: 1096)
+  1103 (period: 1102, p-1: 1102)
+  1109 (period: 1108, p-1: 1108)
+  1153 (period: 1152, p-1: 1152)
+  1171 (period: 1170, p-1: 1170)
+  1181 (period: 1180, p-1: 1180)
+  1193 (period: 1192, p-1: 1192)
+  1217 (period: 1216, p-1: 1216)
+  1223 (period: 1222, p-1: 1222)
+  1229 (period: 1228, p-1: 1228)
+  Note: OEIS A001913 may be incomplete for our range. Verify manually.
+
+✓ Confirmed full reptend primes: 40
+✗ Missed full reptend primes: 0
+ℹ️  Total full reptend primes in our list: 78
+✅ Full reptend prime verification passed!
+
+🔍 Verifying mathematical properties and invariants...
+
+Property 1: Full reptend primes have period = p-1
+  ✓ PASSED: All 78 full reptend primes have period = p-1
+
+Property 2: Period of 10 mod n divides φ(n) when gcd(10,n)=1
+  ✓ PASSED: All periods divide φ(p) for coprime primes
+
+Property 3: Even numbers and multiples of 5 have period 0
+  ✓ PASSED: All tested values have period 0
+
+✅ All mathematical properties verified!
+
+🔍 Verifying edge cases...
+
+  ✓ n=1: period = 0
+  ✓ n=2 (even): period = 0
+  ✓ 1/3 = 0.333...: period = 1
+  ✓ 1/7 = 0.142857... (full reptend): period = 6
+  ✓ 1/9 = 0.111...: period = 1
+  ✓ 1/11 = 0.0909...: period = 2
+  ✓ 1/13 = 0.076923...: period = 6
+
+7/7 edge cases passed
+
+✅ All edge cases verified!
+
+============================================================
+
+📊 Verification Summary
+
+❌ SOME VERIFICATIONS FAILED
+   Review the failures above and fix the mathematical functions.
+
